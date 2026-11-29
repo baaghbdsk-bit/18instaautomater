@@ -144,19 +144,33 @@ def publish_media_web(media_path: str, caption: str, mode: str = "reel", headles
             if "login" in page.url.lower():
                 return {"ok": False, "error": "Instagram web session expired (redirected to login)", "code": "", "pk": ""}
 
-            for dismiss in ("Not Now", "Cancel", "Decline optional cookies"):
+            for dismiss in ("Not Now", "Not now", "Cancel", "Decline optional cookies", "Close"):
                 try:
-                    btn = page.locator(f'button:has-text("{dismiss}")')
-                    if btn.is_visible(timeout=1500):
-                        btn.click()
-                        page.wait_for_timeout(1000)
+                    btn = page.locator(f'button:has-text("{dismiss}"), div[role="button"]:has-text("{dismiss}")').first
+                    if btn.is_visible(timeout=1200):
+                        btn.click(timeout=3000)
+                        page.wait_for_timeout(800)
                 except Exception:
                     pass
+            try:
+                page.keyboard.press("Escape")
+                page.wait_for_timeout(400)
+            except Exception:
+                pass
 
             create_link = page.locator('svg[aria-label="New post"]').locator(
                 'xpath=ancestor::a | ancestor::div[@role="button"]'
             ).first
-            create_link.click()
+            try:
+                create_link.click(timeout=10000)
+            except Exception:
+                # Dismiss any lingering modal/backdrop and force-click as fallback
+                try:
+                    page.keyboard.press("Escape")
+                    page.wait_for_timeout(400)
+                except Exception:
+                    pass
+                create_link.click(force=True, timeout=10000)
             page.wait_for_timeout(1500)
 
             post_item = page.locator('span:text-is("Post")').first

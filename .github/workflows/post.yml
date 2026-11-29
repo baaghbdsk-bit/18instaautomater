@@ -99,18 +99,34 @@ jobs:
           command -v google-chrome || command -v chromium || true
           git clone --depth 1 https://github.com/afrozthalam/Perchance-API.git
           pip install -q -r Perchance-API/requirements.txt
-          nohup xvfb-run -a -s "-screen 0 1280x1024x24" \
-            python Perchance-API/app.py > perchance.log 2>&1 &
-          # /v1/health answers 200 while the browser pool is still warming;
-          # wait for the pool to report ready (up to 150s).
-          for i in $(seq 1 75); do
-            if curl -sf http://127.0.0.1:8000/v1/health | grep -q '"ready": *true'; then
-              echo "Perchance ready after ~$((i*2))s"; break
+          ready=0
+          for attempt in 1 2 3; do
+            echo "Starting Perchance API (attempt $attempt/3)..."
+            pkill -f "Perchance-API/app.py" || true
+            pkill -f "chrome" || true
+            sleep 1
+            nohup xvfb-run -a -s "-screen 0 1280x1024x24" \
+              python Perchance-API/app.py > perchance.log 2>&1 &
+            # /v1/health answers 200 while the browser pool is warming;
+            # poll up to 60s per attempt and retry immediately if pool init fails.
+            for i in $(seq 1 30); do
+              if curl -sf http://127.0.0.1:8000/v1/health | grep -q '"ready": *true'; then
+                echo "Perchance ready on attempt $attempt after ~$((i*2))s"
+                ready=1
+                break
+              fi
+              if grep -q "Error initializing browser client pool" perchance.log 2>/dev/null; then
+                echo "Perchance browser pool failed on attempt $attempt; restarting..."
+                break
+              fi
+              sleep 2
+            done
+            if [ "$ready" -eq 1 ]; then
+              break
             fi
-            sleep 2
           done
-          if ! curl -sf http://127.0.0.1:8000/v1/health | grep -q '"ready": *true'; then
-            echo "::error::Perchance browser pool never became ready"
+          if [ "$ready" -ne 1 ]; then
+            echo "::error::Perchance browser pool never became ready after 3 attempts"
             tail -n 120 perchance.log || true
             exit 1
           fi
