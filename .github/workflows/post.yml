@@ -159,7 +159,7 @@ jobs:
           MUSIC_ENABLED: ${{ vars.MUSIC_ENABLED || '1' }}
           MUSIC_SOURCE: ${{ vars.MUSIC_SOURCE || 'trending' }}
           MUSIC_SEARCH_QUERY: ${{ vars.MUSIC_SEARCH_QUERY || 'trending' }}
-          REEL_DURATION: ${{ vars.REEL_DURATION || '12' }}
+          REEL_DURATION: ${{ vars.REEL_DURATION || '7' }}
           ALLOW_PLACEHOLDER: '0'
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
