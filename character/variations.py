@@ -44,7 +44,7 @@ ALLURE_V2 = (
     "parted lips, lustful eye contact, raw matte real skin with visible "
     "pores, FLAT MATTE complexion with zero shine, no specular highlights "
     "anywhere on skin, no wet or dewy sheen, dry chalky skin texture, "
-    "diffuse flat window light not direct light, NOT skinny, NOT fat, "
+    "diffuse flat window light not direct light, cute chubby full-figured curvy proportions, plush soft arms, thick soft thighs, wide hips, heavy full bust, "
     "NO protruding belly, NO nudity"
 )
 

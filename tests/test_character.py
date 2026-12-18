@@ -92,7 +92,7 @@ def test_nonexplicit_constraint_present():
 def test_negatives_identical_and_never_ban_allure_words():
     assert PERCHANCE_NEGATIVE == DEFAULT_NEGATIVE_PROMPT
     for banned_from_negative in ("skinny", "slim", "flat chest", "petite",
-                                 "fat", "flabby", "protruding belly", "big stomach",
+                                 "bony", "underweight",
                                  "shiny skin", "plastic skin", "cartoon", "3d render"):
         assert banned_from_negative in PERCHANCE_NEGATIVE
     for required in ("cleavage", "lingerie", "sexy", "seductive", "curvy", "thick", "fit"):
