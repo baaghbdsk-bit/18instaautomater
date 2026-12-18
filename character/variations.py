@@ -315,7 +315,7 @@ VARIATIONS = [
         lighting="golden-hour sunset light with warm rim glow",
         environment="modern infinity-edge rooftop pool overlooking skyline",
         hair="damp tousled dark waves over bare shoulders",
-        makeup="natural freckles visible, matte complexion, glossy peach lips",
+        makeup="clean spotless face, matte complexion, glossy peach lips",
         accessories="tiny gold hoops and delicate belly chain",
         mood="radiant, alluring, and summer-luxury",
     ),

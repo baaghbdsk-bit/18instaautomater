@@ -32,7 +32,7 @@ def test_identity_prompt_stability():
     assert "South Asian Indian" in MASTER_PROFILE.identity_prompt()
     assert "DRY MATTE real human texture visible pores" in MASTER_PROFILE.identity_prompt()
     assert "SAME FACE EVERY IMAGE" in MASTER_PROFILE.identity_prompt()
-    assert "small mole below left lip" in MASTER_PROFILE.identity_prompt()
+    assert "clean spotless clear skin" in MASTER_PROFILE.identity_prompt()
     assert "BIG full heavy DD bust" in MASTER_PROFILE.identity_prompt()
 
 

@@ -19,7 +19,7 @@ IDENTITY_MARKERS = (
     "South Asian Indian",
     "DRY MATTE real human texture visible pores",
     "SAME FACE EVERY IMAGE",
-    "small mole below left lip",
+    "clean spotless clear skin",
     "BIG full heavy DD bust",
 )
 

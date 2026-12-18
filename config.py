@@ -150,7 +150,7 @@ PERCHANCE_GUIDANCE = int(os.getenv("PERCHANCE_GUIDANCE", "7"))
 # alluring — those are REQUIRED for the alluring look.
 PERCHANCE_NEGATIVE = os.getenv(
     "PERCHANCE_NEGATIVE",
-    "nudity, nipples, areola, genitalia, pubic hair, porn, minors, skinny, slim, thin, flat chest, petite, bony, underweight, oily skin, shiny skin, dewy glow, specular highlights, sweaty shine, polished, airbrushed, plastic skin, smooth skin, beauty filter, perfect symmetry, cartoon, illustration, 3d render, CGI, doll, face change, distorted face, text, watermark, logo, blurry",
+    "nudity, nipples, areola, genitalia, pubic hair, porn, minors, skinny, slim, thin, flat chest, petite, bony, underweight, freckles, blemishes, acne, pimples, spots, moles, facial marks, oily skin, shiny skin, dewy glow, specular highlights, sweaty shine, polished, airbrushed, plastic skin, smooth skin, beauty filter, perfect symmetry, cartoon, illustration, 3d render, CGI, doll, face change, distorted face, text, watermark, logo, blurry",
 )
 
 # ---------------------------------------------------------------------------
