@@ -80,8 +80,9 @@ jobs:
       # refreshed by a previous run is never downgraded.
       - name: Seed Instagram sessions from secrets
         env:
-          # Account 1 (@xene_hotty) disabled after IG flag; only @panda_fcuk (_2) runs.
+          IG_USERNAME_1: ${{ secrets.IG_USERNAME_1 }}
           IG_USERNAME_2: ${{ secrets.IG_USERNAME_2 }}
+          IG_SESSION_1: ${{ secrets.IG_SESSION_1 }}
           IG_SESSION_2: ${{ secrets.IG_SESSION_2 }}
         run: python bootstrap_sessions.py
 
@@ -133,11 +134,14 @@ jobs:
       - name: Generate, render, post
         env:
           INSTAGRAM_COOKIES_BASE64: ${{ secrets.INSTAGRAM_COOKIES_BASE64 }}
-          # Account 1 (@xene_hotty) disabled after IG flag; only @panda_fcuk (_2) runs.
+          IG_USERNAME_1: ${{ secrets.IG_USERNAME_1 }}
+          IG_PASSWORD_1: ${{ secrets.IG_PASSWORD_1 }}
+          IG_2FA_SECRET_1: ${{ secrets.IG_2FA_SECRET_1 }}
           IG_USERNAME_2: ${{ secrets.IG_USERNAME_2 }}
           IG_PASSWORD_2: ${{ secrets.IG_PASSWORD_2 }}
           IG_2FA_SECRET_2: ${{ secrets.IG_2FA_SECRET_2 }}
           IG_PROXY: ${{ secrets.IG_PROXY }}
+          IG_HANDLE_1: ${{ vars.IG_HANDLE_1 || '@xene_hotty' }}
           IG_HANDLE_2: ${{ vars.IG_HANDLE_2 || '@panda_fcuk' }}
           LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
