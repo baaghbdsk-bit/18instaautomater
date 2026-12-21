@@ -151,7 +151,7 @@ jobs:
           MIN_GAP_MINUTES: '180'
           DAILY_CAP_PER_ACCOUNT: '3'
           DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
-          IMAGE_PROVIDER: ${{ vars.IMAGE_PROVIDER || 'perchance' }}
+          IMAGE_PROVIDER: ${{ vars.IMAGE_PROVIDER || 'pollinations' }}
           PERCHANCE_URL: ${{ vars.PERCHANCE_URL || 'http://127.0.0.1:8000' }}
           PERCHANCE_STYLE: 'Casual Photo'
           PERCHANCE_GUIDANCE: '7'
