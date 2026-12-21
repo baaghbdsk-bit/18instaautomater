@@ -9,12 +9,14 @@ from .fal_kontext import FalKontextProvider
 from .nvidia import NvidiaProvider
 from .perchance import PerchanceProvider
 from .placeholder import PlaceholderProvider
+from .pollinations import PollinationsProvider
 
 # Maps a provider name to its (stateless) implementation class.
 PROVIDERS = {
     "fal_kontext": FalKontextProvider,
     "perchance": PerchanceProvider,
     "placeholder": PlaceholderProvider,
+    "pollinations": PollinationsProvider,
     "nvidia": NvidiaProvider,
 }
 

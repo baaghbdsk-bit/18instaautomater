@@ -110,7 +110,8 @@ def _editorial_glamour_prompt(variation, idx: int = 0) -> str:
 
 def generate_character_image(provider_name: Optional[str] = None, idx: int = 0) -> Path:
     variation = select_variation(_load_used_keys())
-    candidates = [provider_name] if provider_name else (["perchance", "nvidia"] if os.getenv("NVIDIA_API_KEY") else ["perchance"])
+    default_chain = ["pollinations", "perchance", "nvidia"] if os.getenv("NVIDIA_API_KEY") else ["pollinations", "perchance"]
+    candidates = [provider_name] if provider_name else default_chain
     errors = []
     for name in candidates:
         prompt = _editorial_glamour_prompt(variation, idx=idx) if name == "nvidia" else build_prompt(MASTER_PROFILE, variation)
