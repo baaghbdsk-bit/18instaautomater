@@ -171,6 +171,9 @@ def post_to_x(text: str, media_path: Path, dry_run: bool = False) -> bool:
         page = ctx.new_page()
         page.goto("https://x.com/compose/post", timeout=35000, wait_until="domcontentloaded")
         page.wait_for_timeout(3000)
+        if "login" in page.url.lower() or "i/flow" in page.url.lower():
+            browser.close()
+            raise RuntimeError(f"X session expired or redirected to login ({page.url}). Re-run x_login.py and update X_COOKIES_BASE64.")
 
         file_input = page.locator('input[type="file"]').first
         file_input.set_input_files(str(media_path.resolve()))
