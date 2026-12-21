@@ -176,11 +176,11 @@ PERCHANCE_RETRIES = int(os.getenv("PERCHANCE_RETRIES", "2"))
 # Placeholder is for local development/tests ONLY. Production refuses it.
 ALLOW_PLACEHOLDER = os.getenv("ALLOW_PLACEHOLDER", "0") == "1"
 
-# Optional alternative provider — NVIDIA NIM (Flux.1-schnell), verified endpoint.
+# Optional alternative provider — NVIDIA NIM (Flux.1-dev, falls back to Flux.2-klein-4b).
 NVIDIA_API_KEY = os.getenv("NVIDIA_API_KEY", "")
 NVIDIA_FLUX_URL = os.getenv(
     "NVIDIA_FLUX_URL",
-    "https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux.1-schnell",
+    "https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux.1-dev",
 )
 NVIDIA_TIMEOUT = int(os.getenv("NVIDIA_TIMEOUT", "300"))
 

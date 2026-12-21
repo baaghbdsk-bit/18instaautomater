@@ -104,3 +104,7 @@ jobs:
             git pull --rebase origin main --autostash || true
             git push origin main || true
           fi
+
+      - name: Dump Perchance log on failure
+        if: failure()
+        run: tail -n 80 perchance.log || true

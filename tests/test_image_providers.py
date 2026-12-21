@@ -81,7 +81,7 @@ def isolated(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "NVIDIA_API_KEY", "")
     monkeypatch.setattr(
         config, "NVIDIA_FLUX_URL",
-        "https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux.1-schnell",
+        "https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux.1-dev",
     )
     monkeypatch.setattr(config, "NVIDIA_TIMEOUT", 300)
 
@@ -329,7 +329,7 @@ def test_nvidia_generation_payload_and_result(monkeypatch):
 
     assert result.ok is True
     assert result.status == "generated"
-    assert result.model == "flux.1-schnell"
+    assert result.model == "flux.1-dev"
     assert result.provider == "nvidia"
     assert Path(result.path).exists()
     assert Path(result.path).read_bytes() == png
@@ -341,14 +341,34 @@ def test_nvidia_generation_payload_and_result(monkeypatch):
     assert kwargs["json"] == {
         "prompt": "a comet",
         "mode": "base",
-        "cfg_scale": 0,
+        "cfg_scale": 3.5,
         "width": 768,
         "height": 512,
         "seed": 99,
-        "steps": 4,
+        "steps": 20,
     }
     assert result.metadata["reference_images_supported"] is False
     assert "warning" in result.metadata
+
+
+def test_nvidia_falls_back_to_flux2_on_410(monkeypatch):
+    config.NVIDIA_API_KEY = "nvapi-test"
+    png = _valid_png(80, 80)
+    encoded = base64.b64encode(png).decode("ascii")
+    oai_body = json.dumps({"data": [{"b64_json": encoded}]}).encode("utf-8")
+    calls = _mock_http(monkeypatch, post_responses=[
+        FakeResponse(410, text="Gone"),
+        FakeResponse(200, content=oai_body),
+    ])
+
+    result = nvidia.NvidiaProvider().generate(
+        ImageRequest(prompt="a lantern", width=768, height=512)
+    )
+
+    assert result.ok is True
+    assert result.model == "black-forest-labs/flux.2-klein-4b"
+    assert calls["post"][1][0] == "https://integrate.api.nvidia.com/v1/images/generations"
+    assert Path(result.path).read_bytes() == png
 
 
 # ---------------------------------------------------------------------------
