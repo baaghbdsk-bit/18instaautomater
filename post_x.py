@@ -170,22 +170,32 @@ def post_to_x(text: str, media_path: Path, dry_run: bool = False) -> bool:
             ctx.add_cookies(raw_state)
         page = ctx.new_page()
         page.goto("https://x.com/compose/post", timeout=35000, wait_until="domcontentloaded")
-        page.wait_for_timeout(3000)
-        if "login" in page.url.lower() or "i/flow" in page.url.lower():
-            browser.close()
-            raise RuntimeError(f"X session expired or redirected to login ({page.url}). Re-run x_login.py and update X_COOKIES_BASE64.")
+        try:
+            page.wait_for_selector('[data-testid="tweetTextarea_0"], div[role="textbox"]', timeout=20000)
+        except Exception:
+            if "login" in page.url.lower() or "i/flow" in page.url.lower():
+                browser.close()
+                raise RuntimeError(f"X session expired or redirected to login ({page.url}). Re-run x_login.py and update X_COOKIES_BASE64.")
+            print(f"[!] Compose box not found at {page.url} ({page.title()}); retrying via x.com/home...")
+            page.goto("https://x.com/home", timeout=25000, wait_until="domcontentloaded")
+            try:
+                page.wait_for_selector('[data-testid="tweetTextarea_0"], div[role="textbox"]', timeout=15000)
+            except Exception as exc:
+                url_now, title_now = page.url, page.title()
+                browser.close()
+                raise RuntimeError(f"X compose editor unavailable at {url_now} ({title_now}): {exc}") from exc
 
-        file_input = page.locator('input[type="file"]').first
-        file_input.set_input_files(str(media_path.resolve()))
-        page.wait_for_timeout(3000)
-
-        textbox = page.locator('[data-testid="tweetTextarea_0"]').first
+        textbox = page.locator('[data-testid="tweetTextarea_0"], div[role="textbox"]').first
         textbox.click()
         textbox.fill(text)
         page.wait_for_timeout(1000)
 
-        post_btn = page.locator('[data-testid="tweetButton"]').first
-        post_btn.click(force=True, timeout=5000)
+        file_input = page.locator('input[type="file"][data-testid="fileInput"], input[type="file"]').first
+        file_input.set_input_files(str(media_path.resolve()))
+        page.wait_for_timeout(4000)
+
+        post_btn = page.locator('[data-testid="tweetButton"], [data-testid="tweetButtonInline"]').first
+        post_btn.click(force=True, timeout=8000)
         page.wait_for_timeout(5000)
         browser.close()
     print(f"[+] Posted to X: {text} ({media_path.name})")
