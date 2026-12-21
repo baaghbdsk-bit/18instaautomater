@@ -367,7 +367,7 @@ def test_nvidia_falls_back_to_flux2_on_410(monkeypatch):
 
     assert result.ok is True
     assert result.model == "black-forest-labs/flux.2-klein-4b"
-    assert calls["post"][1][0] == "https://integrate.api.nvidia.com/v1/images/generations"
+    assert calls["post"][1][0] == "https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux.2-klein-4b"
     assert Path(result.path).read_bytes() == png
 
 

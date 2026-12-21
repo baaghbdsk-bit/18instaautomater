@@ -32,8 +32,16 @@ from net import HttpError, with_retry
 from .base import ImageProvider, ImageRequest, ImageResult
 
 MODEL = "flux.1-dev"
-FALLBACK_OAI_URL = "https://integrate.api.nvidia.com/v1/images/generations"
-FALLBACK_OAI_MODEL = "black-forest-labs/flux.2-klein-4b"
+FALLBACK_ENDPOINTS = (
+    (
+        "black-forest-labs/flux.2-klein-4b",
+        "https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux.2-klein-4b",
+    ),
+    (
+        "stabilityai/stable-diffusion-3.5-large",
+        "https://ai.api.nvidia.com/v1/genai/stabilityai/stable-diffusion-3.5-large",
+    ),
+)
 
 
 def _safe_error(exc: Exception) -> str:
@@ -152,38 +160,49 @@ class NvidiaProvider(ImageProvider):
             return resp.content
 
         image_bytes = b""
-        try:
-            raw = with_retry(
-                lambda: do_call(url, payload),
-                attempts=3,
-                label="nvidia.generate",
-            )
-            image_bytes = _extract_image_bytes(raw)
-        except HttpError as exc:
-            if exc.status in (404, 410, 422):
-                oai_payload = {
-                    "model": FALLBACK_OAI_MODEL,
+        errors = []
+        attempts_list = [(MODEL, url, payload)]
+        for fb_model, fb_url in FALLBACK_ENDPOINTS:
+            if "stable-diffusion" in fb_model:
+                aspect = "2:3" if request.height > request.width else ("3:2" if request.width > request.height else "1:1")
+                fb_payload = {
                     "prompt": request.prompt,
-                    "size": f"{request.width}x{request.height}",
-                    "n": 1,
+                    "cfg_scale": 5,
+                    "aspect_ratio": aspect,
+                    "steps": 25,
                 }
-                try:
-                    raw = with_retry(
-                        lambda: do_call(FALLBACK_OAI_URL, oai_payload),
-                        attempts=2,
-                        label="nvidia.fallback",
-                    )
-                    image_bytes = _extract_image_bytes(raw)
-                    used_model = FALLBACK_OAI_MODEL
-                except Exception as fb_exc:  # noqa: BLE001
-                    return failed(_safe_error(fb_exc))
             else:
-                return failed(_safe_error(exc))
-        except Exception as exc:  # noqa: BLE001 — surfaced as a safe result
-            return failed(_safe_error(exc))
+                fb_payload = {
+                    "prompt": request.prompt,
+                    "width": request.width,
+                    "height": request.height,
+                }
+            if request.seed is not None:
+                fb_payload["seed"] = _as_seed(request.seed)
+            attempts_list.append((fb_model, fb_url, fb_payload))
+
+        for cand_model, cand_url, cand_payload in attempts_list:
+            try:
+                raw = with_retry(
+                    lambda u=cand_url, p=cand_payload: do_call(u, p),
+                    attempts=2,
+                    label=f"nvidia.{cand_model}",
+                )
+                image_bytes = _extract_image_bytes(raw)
+                if image_bytes:
+                    used_model = cand_model
+                    break
+                errors.append(f"{cand_model}: empty artifact")
+            except HttpError as exc:
+                errors.append(f"{cand_model}: {_safe_error(exc)}")
+                if exc.status not in (404, 410, 422):
+                    break
+            except Exception as exc:  # noqa: BLE001 — surfaced as a safe result
+                errors.append(f"{cand_model}: {_safe_error(exc)}")
+                break
 
         if not image_bytes:
-            return failed("NVIDIA response contained no image artifact")
+            return failed(" | ".join(errors) or "NVIDIA response contained no image artifact")
 
         try:
             image = Image.open(io.BytesIO(image_bytes))
