@@ -1,9 +1,10 @@
 name: Scheduled quote post (Instagram 3x/day cookie-only)
 
 on:
-  schedule:
-    # 3x/day IST (10:30 AM, 5:30 PM, 9:30 PM IST); trigger 10 min early at :50
-    - cron: "50 4,11,15 * * *"
+  # Paused until free image generation quality passes visual review (workflow_dispatch still works).
+  # schedule:
+  #   # 3x/day IST (10:30 AM, 5:30 PM, 9:30 PM IST); trigger 10 min early at :50
+  #   - cron: "50 4,11,15 * * *"
   workflow_dispatch:
     inputs:
       dry_run:

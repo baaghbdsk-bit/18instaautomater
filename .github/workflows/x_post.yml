@@ -1,9 +1,10 @@
 name: Daily Character X Autopilot
 
 on:
-  schedule:
-    # Every 4 hours (6x daily), using off-peak :15 to avoid :00 GitHub Actions queue drops
-    - cron: "15 */4 * * *"
+  # Paused until free image generation quality passes visual review + CI Cloudflare block is solved.
+  # schedule:
+  #   # Every 4 hours (6x daily), using off-peak :15 to avoid :00 GitHub Actions queue drops
+  #   - cron: "15 */4 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
